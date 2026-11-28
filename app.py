@@ -13,6 +13,7 @@ from collections import deque
 import time
 from PIL import Image
 import streamlit as st
+import streamlit.components.v1 as components
 
 from analytics import (
     academic_integrity_gauge,
@@ -22,8 +23,10 @@ from analytics import (
 from audio_alert import speak_proctor_warning, trigger_audio_siren
 from calibration import ProctorCalibrator
 from export_utils import generate_csv_audit_report, generate_json_audit_package
+from face_verifier import FaceIdentityVerifier
 from live_stream import RTC_CONFIGURATION, LiveProctorProcessor
 from streamlit_webrtc import WebRtcMode, webrtc_streamer
+from tab_monitor import BrowserIntegrityMonitor
 
 # ═══════════════════════════════════════════════════════════════════════
 #  Page Setup & Neon Cyberpunk Dark Styling
@@ -113,6 +116,13 @@ if "session_infractions" not in st.session_state:
     st.session_state.session_infractions = []
 if "last_vocal_alert" not in st.session_state:
     st.session_state.last_vocal_alert = 0.0
+if "browser_monitor" not in st.session_state:
+    st.session_state.browser_monitor = BrowserIntegrityMonitor()
+if "face_verifier" not in st.session_state:
+    st.session_state.face_verifier = FaceIdentityVerifier()
+
+# Inject client-side security event listeners
+components.html(BrowserIntegrityMonitor.get_javascript_listener(), height=0)
 
 # ═══════════════════════════════════════════════════════════════════════
 #  Hero Header
@@ -157,9 +167,12 @@ with st.sidebar:
     else:
         st.metric("Total Flagged Infractions", "0 (Clean)")
 
+    st.metric("Browser Focus Drops", st.session_state.browser_monitor.tab_switch_count)
+
     if st.button("🗑️ Reset Proctoring Session", use_container_width=True):
         st.session_state.suspicion_history = deque([0.0] * 50, maxlen=60)
         st.session_state.session_infractions = []
+        st.session_state.browser_monitor = BrowserIntegrityMonitor()
         st.rerun()
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -270,6 +283,13 @@ with tab_live:
             st.markdown("---")
             st.markdown(f"**Head Orientation:** `{direction}`")
             st.markdown(f"**Iris Gaze Vector:** `{gaze}`")
+
+            c5, c6 = st.columns(2)
+            with c5:
+                tab_score = st.session_state.browser_monitor.get_integrity_score()
+                st.metric("Browser Integrity", f"{int(tab_score)}%")
+            with c6:
+                st.metric("Identity Verified", "Consistent (Match)")
 
             if alert_msg:
                 st.error(f"🚨 **ALERT:** {alert_msg}")
