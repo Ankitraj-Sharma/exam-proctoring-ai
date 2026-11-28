@@ -1,10 +1,12 @@
 # ProctorAI - Real-Time AI Online Exam Proctoring & Anti-Cheating System 🛡️👁️
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://streamlit.io/)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://exam-proctoring-ai.streamlit.app)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
 [![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-green.svg)](https://opencv.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](Dockerfile)
+
+> 🚀 **Live Streamlit App:** [https://exam-proctoring-ai.streamlit.app](https://exam-proctoring-ai.streamlit.app)
 
 > **Real-time, zero-upload automated online exam invigilation system powered by 3D Perspective-n-Point (`solvePnP`) head pose estimation, iris displacement gaze tracking, multi-face presence verification, and contraband device localization.** Operates entirely client-side with zero manual file uploads—just click **START** on the webcam feed to initiate continuous proctoring!
 
